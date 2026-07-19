@@ -1,16 +1,12 @@
-import { createCliRenderer, TextAttributes } from "@opentui/core";
+import { createCliRenderer } from "@opentui/core";
 import { createRoot } from "@opentui/react";
+import { createDatabase } from "./db/database.ts";
+import { ScryfallClient } from "./scryfall/client.ts";
+import { App } from "./ui/App.tsx";
 
-function App() {
-  return (
-    <box alignItems="center" justifyContent="center" flexGrow={1}>
-      <box justifyContent="center" alignItems="flex-end">
-        <ascii-font font="tiny" text="OpenTUI" />
-        <text attributes={TextAttributes.DIM}>What will you build?</text>
-      </box>
-    </box>
-  );
-}
+const dbPath = process.env.CARD_LIBRARY_DB ?? "card-library.db";
+const db = createDatabase(dbPath);
+const client = new ScryfallClient();
 
-const renderer = await createCliRenderer();
-createRoot(renderer).render(<App />);
+const renderer = await createCliRenderer({ exitOnCtrlC: true });
+createRoot(renderer).render(<App db={db} client={client} />);
