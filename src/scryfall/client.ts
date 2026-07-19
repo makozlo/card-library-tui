@@ -61,13 +61,8 @@ export class ScryfallClient {
   }
 
   async request<T>(path: string): Promise<T> {
-    const run = this.queue.then(async () => {
-      const wait = this.minIntervalMs - (this.now() - this.lastRequestAt);
-      if (wait > 0) await this.sleep(wait);
-      this.lastRequestAt = this.now();
-      return this.doRequest<T>(path, 0);
-    });
-    // Keep the queue chain alive even if this request rejects.
+    // Serialize requests so throttling holds even under concurrent callers.
+    const run = this.queue.then(() => this.doRequest<T>(path, 0));
     this.queue = run.then(
       () => undefined,
       () => undefined,
@@ -76,6 +71,12 @@ export class ScryfallClient {
   }
 
   private async doRequest<T>(path: string, attempt: number): Promise<T> {
+    // Throttle every actual outbound request — including retries — so the
+    // minimum interval holds between real fetches, not just between callers.
+    const wait = this.minIntervalMs - (this.now() - this.lastRequestAt);
+    if (wait > 0) await this.sleep(wait);
+    this.lastRequestAt = this.now();
+
     const res = await this.fetchFn(`${this.baseUrl}${path}`, {
       headers: { "User-Agent": this.userAgent, Accept: "application/json" },
     });
@@ -83,7 +84,6 @@ export class ScryfallClient {
     if (res.status === 404) throw new NotFoundError();
     if (res.status === 429) {
       if (attempt < this.maxRetries) {
-        await this.sleep(this.minIntervalMs);
         return this.doRequest<T>(path, attempt + 1);
       }
       throw new RateLimitedError();
