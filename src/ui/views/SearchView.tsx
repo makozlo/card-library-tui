@@ -76,6 +76,12 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
       <input
         placeholder="Search cards (type a name, press enter)…"
         focused={mode === "search"}
+        // NOTE: `value` is intentionally untyped and guarded. @opentui/react's
+        // InputProps.onSubmit intersects with the inherited Textarea
+        // onSubmit(event: SubmitEvent), an unsatisfiable type for a
+        // (value: string) handler; letting TS infer `string | SubmitEvent` and
+        // narrowing with typeof keeps `tsc --noEmit` clean. Runtime no-op:
+        // InputRenderable always emits its string value on Enter.
         onSubmit={(value) => {
           if (typeof value === "string") void runSearch(value);
         }}
