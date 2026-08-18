@@ -8,7 +8,13 @@ const HINTS: Record<TabId, string> = {
 
 export function StatusBar({ tab, message }: { tab: TabId; message: string }) {
   return (
-    <box border borderStyle="single" paddingLeft={1} paddingRight={1} height={3}>
+    <box
+      border
+      borderStyle="single"
+      paddingLeft={1}
+      paddingRight={1}
+      height={3}
+    >
       <text fg="#8899aa">{message || HINTS[tab]}</text>
     </box>
   );

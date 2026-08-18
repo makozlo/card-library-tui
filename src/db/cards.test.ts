@@ -45,7 +45,10 @@ test("getPrintingsByOracle returns all printings sharing an oracle id", () => {
   const db = createDatabase(":memory:");
   upsertCard(db, sampleCard({ id: "id-1", setCode: "2xm" }));
   upsertCard(db, sampleCard({ id: "id-2", setCode: "m10" }));
-  upsertCard(db, sampleCard({ id: "id-3", oracleId: "other", name: "Counterspell" }));
+  upsertCard(
+    db,
+    sampleCard({ id: "id-3", oracleId: "other", name: "Counterspell" }),
+  );
   const prints = getPrintingsByOracle(db, "oracle-bolt");
   expect(prints.map((c) => c.id).sort()).toEqual(["id-1", "id-2"]);
 });

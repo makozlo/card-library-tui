@@ -58,7 +58,11 @@ export function CollectionView({ db, setStatus }: ViewProps) {
 
   return (
     <box flexGrow={1} padding={1}>
-      <select options={options} focused onChange={(index: number) => setSelected(index)} />
+      <select
+        options={options}
+        focused
+        onChange={(index: number) => setSelected(index)}
+      />
     </box>
   );
 }

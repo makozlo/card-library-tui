@@ -25,7 +25,8 @@ export function computeDeckSummary(cards: DeckCard[]): DeckSummary {
     summary.ownedCards += Math.min(qty, entry.ownedQuantity);
     summary.missingCards += Math.max(0, qty - entry.ownedQuantity);
 
-    const colors = entry.card.colorIdentity.length > 0 ? entry.card.colorIdentity : ["C"];
+    const colors =
+      entry.card.colorIdentity.length > 0 ? entry.card.colorIdentity : ["C"];
     for (const color of colors) {
       summary.colorCounts[color] = (summary.colorCounts[color] ?? 0) + qty;
     }

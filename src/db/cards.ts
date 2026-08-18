@@ -81,7 +81,9 @@ export function upsertCard(db: Database, card: Card): void {
 }
 
 export function getCard(db: Database, id: string): Card | null {
-  const row = db.query("SELECT * FROM cards WHERE id = ?").get(id) as CardRow | null;
+  const row = db
+    .query("SELECT * FROM cards WHERE id = ?")
+    .get(id) as CardRow | null;
   return row ? rowToCard(row) : null;
 }
 

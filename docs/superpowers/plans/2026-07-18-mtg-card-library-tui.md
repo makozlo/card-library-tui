@@ -68,6 +68,7 @@ src/
 ### Task 1: Project setup, domain types, and database schema
 
 **Files:**
+
 - Modify: `package.json` (add `test`/`start` scripts)
 - Modify: `.gitignore` (ignore the local DB file)
 - Create: `src/types.ts`
@@ -75,6 +76,7 @@ src/
 - Test: `src/db/database.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `Card` — `{ id: string; oracleId: string; name: string; setCode: string; setName: string; collectorNumber: string; manaCost: string; cmc: number; typeLine: string; oracleText: string; colors: string[]; colorIdentity: string[]; rarity: string; imageUri: string | null }`
   - `createDatabase(path: string): Database` — opens `bun:sqlite`, enables foreign keys, runs `CREATE TABLE IF NOT EXISTS` migrations for `cards`, `collection`, `decks`, `deck_cards`. Pass `":memory:"` in tests.
@@ -183,7 +185,9 @@ test("collection enforces one row per (card_id, foil)", () => {
   );
   db.run("INSERT INTO collection (card_id, foil, quantity) VALUES ('a', 0, 1)");
   expect(() =>
-    db.run("INSERT INTO collection (card_id, foil, quantity) VALUES ('a', 0, 1)"),
+    db.run(
+      "INSERT INTO collection (card_id, foil, quantity) VALUES ('a', 0, 1)",
+    ),
   ).toThrow();
   db.close();
 });
@@ -274,10 +278,12 @@ git commit -m "Add domain types and SQLite schema"
 ### Task 2: Card cache repository
 
 **Files:**
+
 - Create: `src/db/cards.ts`
 - Test: `src/db/cards.test.ts`
 
 **Interfaces:**
+
 - Consumes: `createDatabase` (Task 1), `Card` (Task 1).
 - Produces:
   - `upsertCard(db: Database, card: Card): void` — insert or replace a printing in the cache.
@@ -336,7 +342,10 @@ test("getPrintingsByOracle returns all printings sharing an oracle id", () => {
   const db = createDatabase(":memory:");
   upsertCard(db, sampleCard({ id: "id-1", setCode: "2xm" }));
   upsertCard(db, sampleCard({ id: "id-2", setCode: "m10" }));
-  upsertCard(db, sampleCard({ id: "id-3", oracleId: "other", name: "Counterspell" }));
+  upsertCard(
+    db,
+    sampleCard({ id: "id-3", oracleId: "other", name: "Counterspell" }),
+  );
   const prints = getPrintingsByOracle(db, "oracle-bolt");
   expect(prints.map((c) => c.id).sort()).toEqual(["id-1", "id-2"]);
 });
@@ -440,7 +449,9 @@ export function upsertCard(db: Database, card: Card): void {
 }
 
 export function getCard(db: Database, id: string): Card | null {
-  const row = db.query("SELECT * FROM cards WHERE id = ?").get(id) as CardRow | null;
+  const row = db
+    .query("SELECT * FROM cards WHERE id = ?")
+    .get(id) as CardRow | null;
   return row ? rowToCard(row) : null;
 }
 
@@ -469,10 +480,12 @@ git commit -m "Add card cache repository"
 ### Task 3: Collection repository
 
 **Files:**
+
 - Create: `src/db/collection.ts`
 - Test: `src/db/collection.test.ts`
 
 **Interfaces:**
+
 - Consumes: `createDatabase` (Task 1), `upsertCard` (Task 2), `Card`/`CollectionEntry` (Task 1).
 - Produces:
   - `addToCollection(db, cardId: string, foil: boolean, quantity: number): void` — increments if the (card, foil) already exists.
@@ -663,8 +676,15 @@ export function setCollectionQuantity(
   ).run({ $card_id: cardId, $foil: foil ? 1 : 0, $quantity: quantity });
 }
 
-export function removeFromCollection(db: Database, cardId: string, foil: boolean): void {
-  db.query("DELETE FROM collection WHERE card_id = ? AND foil = ?").run(cardId, foil ? 1 : 0);
+export function removeFromCollection(
+  db: Database,
+  cardId: string,
+  foil: boolean,
+): void {
+  db.query("DELETE FROM collection WHERE card_id = ? AND foil = ?").run(
+    cardId,
+    foil ? 1 : 0,
+  );
 }
 
 export function listCollection(db: Database): CollectionEntry[] {
@@ -720,10 +740,12 @@ git commit -m "Add collection repository"
 ### Task 4: Decks repository (with ownership join)
 
 **Files:**
+
 - Create: `src/db/decks.ts`
 - Test: `src/db/decks.test.ts`
 
 **Interfaces:**
+
 - Consumes: `createDatabase` (Task 1), `upsertCard` (Task 2), `addToCollection` (Task 3), `Card`/`Deck`/`DeckCard` (Task 1).
 - Produces:
   - `createDeck(db, name: string): Deck`
@@ -895,7 +917,9 @@ export function createDeck(db: Database, name: string): Deck {
 
 export function listDecks(db: Database): Deck[] {
   const rows = db
-    .query("SELECT id, name, created_at FROM decks ORDER BY created_at DESC, name")
+    .query(
+      "SELECT id, name, created_at FROM decks ORDER BY created_at DESC, name",
+    )
     .all() as DeckRow[];
   return rows.map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at }));
 }
@@ -925,7 +949,10 @@ export function setDeckCardQuantity(
   quantity: number,
 ): void {
   if (quantity <= 0) {
-    db.query("DELETE FROM deck_cards WHERE deck_id = ? AND card_id = ?").run(deckId, cardId);
+    db.query("DELETE FROM deck_cards WHERE deck_id = ? AND card_id = ?").run(
+      deckId,
+      cardId,
+    );
     return;
   }
   db.query(
@@ -981,11 +1008,13 @@ git commit -m "Add decks repository with ownership join"
 ### Task 5: Scryfall HTTP client (throttle, headers, error mapping)
 
 **Files:**
+
 - Create: `src/scryfall/types.ts`
 - Create: `src/scryfall/client.ts`
 - Test: `src/scryfall/client.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `ScryfallCard`, `ScryfallList<T>` (raw API shapes) in `types.ts`.
   - `class ScryfallError extends Error { status?: number }`
@@ -1043,7 +1072,12 @@ Create `src/scryfall/client.test.ts`:
 
 ```ts
 import { test, expect, mock } from "bun:test";
-import { ScryfallClient, NotFoundError, RateLimitedError, ScryfallError } from "./client.ts";
+import {
+  ScryfallClient,
+  NotFoundError,
+  RateLimitedError,
+  ScryfallError,
+} from "./client.ts";
 
 function okResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -1052,7 +1086,10 @@ function okResponse(body: unknown): Response {
   });
 }
 
-function makeClient(fetchFn: typeof fetch, extra: Record<string, unknown> = {}) {
+function makeClient(
+  fetchFn: typeof fetch,
+  extra: Record<string, unknown> = {},
+) {
   let clock = 1000;
   const sleeps: number[] = [];
   const client = new ScryfallClient({
@@ -1082,7 +1119,9 @@ test("prepends the base URL", async () => {
   const fetchFn = mock(async () => okResponse({ ok: true }));
   const { client } = makeClient(fetchFn as unknown as typeof fetch);
   await client.request("/cards/search?q=bolt");
-  expect(fetchFn.mock.calls[0]![0]).toBe("https://api.scryfall.com/cards/search?q=bolt");
+  expect(fetchFn.mock.calls[0]![0]).toBe(
+    "https://api.scryfall.com/cards/search?q=bolt",
+  );
 });
 
 test("throttles: the second back-to-back request waits minIntervalMs", async () => {
@@ -1096,13 +1135,17 @@ test("throttles: the second back-to-back request waits minIntervalMs", async () 
 test("maps 404 to NotFoundError", async () => {
   const fetchFn = mock(async () => new Response("{}", { status: 404 }));
   const { client } = makeClient(fetchFn as unknown as typeof fetch);
-  await expect(client.request("/missing")).rejects.toBeInstanceOf(NotFoundError);
+  await expect(client.request("/missing")).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
 });
 
 test("retries once on 429 then throws RateLimitedError", async () => {
   const fetchFn = mock(async () => new Response("{}", { status: 429 }));
   const { client } = makeClient(fetchFn as unknown as typeof fetch);
-  await expect(client.request("/busy")).rejects.toBeInstanceOf(RateLimitedError);
+  await expect(client.request("/busy")).rejects.toBeInstanceOf(
+    RateLimitedError,
+  );
   expect(fetchFn.mock.calls.length).toBe(2); // original + one retry
 });
 
@@ -1184,7 +1227,9 @@ export class ScryfallClient {
     this.minIntervalMs = options.minIntervalMs ?? 100;
     this.maxRetries = options.maxRetries ?? 1;
     this.now = options.now ?? (() => Date.now());
-    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    this.sleep =
+      options.sleep ??
+      ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }
 
   async request<T>(path: string): Promise<T> {
@@ -1215,7 +1260,11 @@ export class ScryfallClient {
       }
       throw new RateLimitedError();
     }
-    if (!res.ok) throw new ScryfallError(`Scryfall request failed (${res.status})`, res.status);
+    if (!res.ok)
+      throw new ScryfallError(
+        `Scryfall request failed (${res.status})`,
+        res.status,
+      );
 
     return (await res.json()) as T;
   }
@@ -1239,10 +1288,12 @@ git commit -m "Add throttled Scryfall HTTP client"
 ### Task 6: Scryfall endpoints and card mapping
 
 **Files:**
+
 - Create: `src/scryfall/scryfall.ts`
 - Test: `src/scryfall/scryfall.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ScryfallClient`, `NotFoundError`, `ScryfallCard`, `ScryfallList` (Task 5); `Card` (Task 1).
 - Produces:
   - `toCard(raw: ScryfallCard): Card` — maps a raw card to the domain type, falling back to `card_faces[0]` for double-faced cards.
@@ -1282,7 +1333,9 @@ function rawBolt(overrides: Partial<ScryfallCard> = {}): ScryfallCard {
 
 /** Build a client whose fetch returns `body` for any request. */
 function clientReturning(status: number, body: unknown): ScryfallClient {
-  const fetchFn = mock(async () => new Response(JSON.stringify(body), { status }));
+  const fetchFn = mock(
+    async () => new Response(JSON.stringify(body), { status }),
+  );
   return new ScryfallClient({
     fetch: fetchFn as unknown as typeof fetch,
     sleep: async () => {},
@@ -1290,7 +1343,9 @@ function clientReturning(status: number, body: unknown): ScryfallClient {
 }
 
 test("toCard maps snake_case fields and defaults missing ones", () => {
-  const card = toCard(rawBolt({ mana_cost: undefined, cmc: undefined, colors: undefined }));
+  const card = toCard(
+    rawBolt({ mana_cost: undefined, cmc: undefined, colors: undefined }),
+  );
   expect(card.id).toBe("id-1");
   expect(card.oracleId).toBe("oracle-bolt");
   expect(card.setCode).toBe("2xm");
@@ -1341,10 +1396,14 @@ test("searchCards returns [] when Scryfall responds 404 (no matches)", async () 
 });
 
 test("getPrintings queries by exact name with unique=prints", async () => {
-  const fetchFn = mock(async () =>
-    new Response(JSON.stringify({ object: "list", data: [rawBolt()], has_more: false }), {
-      status: 200,
-    }),
+  const fetchFn = mock(
+    async () =>
+      new Response(
+        JSON.stringify({ object: "list", data: [rawBolt()], has_more: false }),
+        {
+          status: 200,
+        },
+      ),
   );
   const client = new ScryfallClient({
     fetch: fetchFn as unknown as typeof fetch,
@@ -1358,7 +1417,10 @@ test("getPrintings queries by exact name with unique=prints", async () => {
 });
 
 test("autocomplete returns the data array", async () => {
-  const client = clientReturning(200, { object: "catalog", data: ["Bolt", "Bolt Bend"] });
+  const client = clientReturning(200, {
+    object: "catalog",
+    data: ["Bolt", "Bolt Bend"],
+  });
   expect(await autocomplete(client, "bolt")).toEqual(["Bolt", "Bolt Bend"]);
 });
 ```
@@ -1397,7 +1459,10 @@ export function toCard(raw: ScryfallCard): Card {
   };
 }
 
-export async function searchCards(client: ScryfallClient, query: string): Promise<Card[]> {
+export async function searchCards(
+  client: ScryfallClient,
+  query: string,
+): Promise<Card[]> {
   try {
     const list = await client.request<ScryfallList<ScryfallCard>>(
       `/cards/search?q=${encodeURIComponent(query)}&unique=cards`,
@@ -1409,7 +1474,10 @@ export async function searchCards(client: ScryfallClient, query: string): Promis
   }
 }
 
-export async function getPrintings(client: ScryfallClient, name: string): Promise<Card[]> {
+export async function getPrintings(
+  client: ScryfallClient,
+  name: string,
+): Promise<Card[]> {
   try {
     const list = await client.request<ScryfallList<ScryfallCard>>(
       `/cards/search?q=${encodeURIComponent(`!"${name}"`)}&unique=prints&order=released`,
@@ -1421,7 +1489,10 @@ export async function getPrintings(client: ScryfallClient, name: string): Promis
   }
 }
 
-export async function autocomplete(client: ScryfallClient, q: string): Promise<string[]> {
+export async function autocomplete(
+  client: ScryfallClient,
+  q: string,
+): Promise<string[]> {
   const result = await client.request<{ data: string[] }>(
     `/cards/autocomplete?q=${encodeURIComponent(q)}`,
   );
@@ -1446,10 +1517,12 @@ git commit -m "Add Scryfall endpoints and card mapping"
 ### Task 7: Card service (fetch + cache)
 
 **Files:**
+
 - Create: `src/services/cards.ts`
 - Test: `src/services/cards.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ScryfallClient` (Task 5); `searchCards`/`getPrintings` (Task 6); `upsertCard`/`getCard` (Task 2); `createDatabase` (Task 1); `Card` (Task 1).
 - Produces:
   - `searchAndCache(db: Database, client: ScryfallClient, query: string): Promise<Card[]>` — searches Scryfall and upserts every result into the `cards` cache before returning.
@@ -1490,15 +1563,24 @@ function rawBolt(overrides: Partial<ScryfallCard> = {}): ScryfallCard {
 }
 
 function client(body: unknown): ScryfallClient {
-  const fetchFn = mock(async () => new Response(JSON.stringify(body), { status: 200 }));
-  return new ScryfallClient({ fetch: fetchFn as unknown as typeof fetch, sleep: async () => {} });
+  const fetchFn = mock(
+    async () => new Response(JSON.stringify(body), { status: 200 }),
+  );
+  return new ScryfallClient({
+    fetch: fetchFn as unknown as typeof fetch,
+    sleep: async () => {},
+  });
 }
 
 test("searchAndCache persists every returned card into the cache", async () => {
   const db = createDatabase(":memory:");
   const cards = await searchAndCache(
     db,
-    client({ object: "list", data: [rawBolt(), rawBolt({ id: "id-2" })], has_more: false }),
+    client({
+      object: "list",
+      data: [rawBolt(), rawBolt({ id: "id-2" })],
+      has_more: false,
+    }),
     "bolt",
   );
   expect(cards).toHaveLength(2);
@@ -1572,10 +1654,12 @@ git commit -m "Add card service that caches fetched cards"
 ### Task 8: Deck summary computation (pure)
 
 **Files:**
+
 - Create: `src/services/deck-stats.ts`
 - Test: `src/services/deck-stats.test.ts`
 
 **Interfaces:**
+
 - Consumes: `DeckCard` (Task 1).
 - Produces:
   - `interface DeckSummary { totalCards: number; ownedCards: number; missingCards: number; colorCounts: Record<string, number>; manaCurve: Record<number, number> }`
@@ -1690,7 +1774,8 @@ export function computeDeckSummary(cards: DeckCard[]): DeckSummary {
     summary.ownedCards += Math.min(qty, entry.ownedQuantity);
     summary.missingCards += Math.max(0, qty - entry.ownedQuantity);
 
-    const colors = entry.card.colorIdentity.length > 0 ? entry.card.colorIdentity : ["C"];
+    const colors =
+      entry.card.colorIdentity.length > 0 ? entry.card.colorIdentity : ["C"];
     for (const color of colors) {
       summary.colorCounts[color] = (summary.colorCounts[color] ?? 0) + qty;
     }
@@ -1720,10 +1805,12 @@ git commit -m "Add deck summary computation"
 ### Task 9: UI display-format helpers (pure)
 
 **Files:**
+
 - Create: `src/ui/format.ts`
 - Test: `src/ui/format.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Card`, `CollectionEntry`, `DeckCard` (Task 1); `DeckSummary` (Task 8).
 - Produces:
   - `ownershipLabel(ownedQuantity: number, needed: number): string` — `"✓"` when `owned >= needed`, else `"⚠ need N"`.
@@ -1738,7 +1825,13 @@ Create `src/ui/format.test.ts`:
 
 ```ts
 import { test, expect } from "bun:test";
-import { ownershipLabel, collectionLine, searchLine, deckCardLine, summaryLine } from "./format.ts";
+import {
+  ownershipLabel,
+  collectionLine,
+  searchLine,
+  deckCardLine,
+  summaryLine,
+} from "./format.ts";
 import type { Card, CollectionEntry, DeckCard } from "../types.ts";
 import type { DeckSummary } from "../services/deck-stats.ts";
 
@@ -1769,12 +1862,22 @@ test("ownershipLabel", () => {
 });
 
 test("collectionLine shows quantity, set uppercased, and foil marker", () => {
-  const entry: CollectionEntry = { cardId: "id", foil: true, quantity: 3, card: card() };
+  const entry: CollectionEntry = {
+    cardId: "id",
+    foil: true,
+    quantity: 3,
+    card: card(),
+  };
   expect(collectionLine(entry)).toBe("3x Lightning Bolt (2XM) •foil");
 });
 
 test("collectionLine without foil omits the marker", () => {
-  const entry: CollectionEntry = { cardId: "id", foil: false, quantity: 1, card: card() };
+  const entry: CollectionEntry = {
+    cardId: "id",
+    foil: false,
+    quantity: 1,
+    card: card(),
+  };
   expect(collectionLine(entry)).toBe("1x Lightning Bolt (2XM)");
 });
 
@@ -1783,7 +1886,12 @@ test("searchLine includes name, cost, type and set", () => {
 });
 
 test("deckCardLine appends the ownership label", () => {
-  const entry: DeckCard = { cardId: "id", quantity: 4, ownedQuantity: 4, card: card() };
+  const entry: DeckCard = {
+    cardId: "id",
+    quantity: 4,
+    ownedQuantity: 4,
+    card: card(),
+  };
   expect(deckCardLine(entry)).toBe("4x Lightning Bolt (2XM)  ✓");
 });
 
@@ -1795,7 +1903,9 @@ test("summaryLine formats totals and colors", () => {
     colorCounts: { R: 12, G: 4, C: 2 },
     manaCurve: { 1: 10, 2: 8 },
   };
-  expect(summaryLine(summary)).toBe("18 cards · owned 12 / missing 6 · R12 G4 C2");
+  expect(summaryLine(summary)).toBe(
+    "18 cards · owned 12 / missing 6 · R12 G4 C2",
+  );
 });
 ```
 
@@ -1861,6 +1971,7 @@ git commit -m "Add UI display-format helpers"
 ### Task 10: App shell, tabbed navigation, and entry point
 
 **Files:**
+
 - Create: `src/ui/App.tsx`
 - Create: `src/ui/components/TabBar.tsx`
 - Create: `src/ui/components/StatusBar.tsx`
@@ -1870,6 +1981,7 @@ git commit -m "Add UI display-format helpers"
 - Create: `src/ui/views/DecksView.tsx` (placeholder — real content in Task 13)
 
 **Interfaces:**
+
 - Consumes: `createDatabase` (Task 1), `ScryfallClient` (Task 5).
 - Produces:
   - `type TabId = "collection" | "decks" | "search"` (exported from `TabBar.tsx`)
@@ -1879,6 +1991,7 @@ git commit -m "Add UI display-format helpers"
   - `StatusBar({ tab, message }: { tab: TabId; message: string })`
 
 > **OpenTUI notes (verified against installed `@opentui/core@0.4.4` and the `opentui` skill docs):**
+>
 > - Intrinsic elements are lowercase: `<box>` (flexbox container; props `flexDirection`, `flexGrow`, `padding`/`paddingX`/`paddingLeft`…, `margin*`, `gap`, `border`, `borderStyle`, `title`, `alignItems`, `justifyContent`, `width`/`height` as number or `"100%"`), `<text>` (children string; props `fg`, `attributes`), `<input>` (`placeholder`, `focused`, `onInput(value)`, `onSubmit(value)`), `<select>` (`options: {name, description, value}[]`, `focused`, `onChange(index, option)`, `onSelect(index, option)`).
 > - **Focus model:** a component receives arrow/enter navigation only when `focused` is true, and OpenTUI routes those to it — but `useKeyboard` ALSO sees every key globally. So (a) never bind a bare letter that a focused `<input>` needs as text, and (b) only one element per screen should be `focused`.
 > - **Key identity:** in `useKeyboard((key) => …)`, `key.name` is canonical — `"tab"`, `"return"` (Enter), `"escape"` (Esc), `"up"`/`"down"`, or a letter. For punctuation shortcuts (`+`, `-`, `=`), match `key.sequence` (the decoded character) instead of `key.name`. Bold text uses `attributes={TextAttributes.BOLD}` (import `TextAttributes` from `@opentui/core`).
@@ -1952,10 +2065,22 @@ export const TABS: { id: TabId; label: string }[] = [
 
 export function TabBar({ tab }: { tab: TabId }) {
   return (
-    <box flexDirection="row" gap={2} paddingLeft={1} paddingRight={1} height={3} border borderStyle="single">
+    <box
+      flexDirection="row"
+      gap={2}
+      paddingLeft={1}
+      paddingRight={1}
+      height={3}
+      border
+      borderStyle="single"
+    >
       {TABS.map(({ id, label }) =>
         id === tab ? (
-          <text key={id} fg="#ffffff" attributes={TextAttributes.BOLD}>{`[${label}]`}</text>
+          <text
+            key={id}
+            fg="#ffffff"
+            attributes={TextAttributes.BOLD}
+          >{`[${label}]`}</text>
         ) : (
           <text key={id} fg="#8899aa">{` ${label} `}</text>
         ),
@@ -1980,7 +2105,13 @@ const HINTS: Record<TabId, string> = {
 
 export function StatusBar({ tab, message }: { tab: TabId; message: string }) {
   return (
-    <box border borderStyle="single" paddingLeft={1} paddingRight={1} height={3}>
+    <box
+      border
+      borderStyle="single"
+      paddingLeft={1}
+      paddingRight={1}
+      height={3}
+    >
       <text fg="#8899aa">{message || HINTS[tab]}</text>
     </box>
   );
@@ -2060,6 +2191,7 @@ Expected: no errors. (If OpenTUI intrinsic-element props are typed more strictly
 
 Run: `bun run src/index.tsx`
 Expected observations:
+
 - A `[Collection]  Decks  Search` tab header renders at the top with the active tab bracketed and bold; the placeholder "Collection — coming in Task 12" shows below.
 - Pressing `Tab` cycles Collection → Decks → Search → Collection; the bracketed/bold tab and the placeholder text move accordingly.
 - The bottom status bar shows the per-tab hint text.
@@ -2079,9 +2211,11 @@ git commit -m "Add app shell with tabbed navigation"
 ### Task 11: Search view (search → results → add to collection/deck)
 
 **Files:**
+
 - Modify: `src/ui/views/SearchView.tsx` (replace placeholder)
 
 **Interfaces:**
+
 - Consumes: `ViewProps` (Task 10); `searchAndCache` (Task 7); `addToCollection` (Task 3); `listDecks`/`addCardToDeck` (Task 4); `searchLine` (Task 9); `useKeyboard` (`@opentui/react`); `Card` (Task 1).
 - Produces: no new exported interfaces (self-contained view).
 
@@ -2127,7 +2261,9 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
         setStatus("No cards found");
       } else {
         setMode("results");
-        setStatus(`${cards.length} results — a add · f foil · d to deck · esc back`);
+        setStatus(
+          `${cards.length} results — a add · f foil · d to deck · esc back`,
+        );
       }
     } catch (err) {
       setStatus(`Search failed: ${(err as Error).message}`);
@@ -2197,6 +2333,7 @@ Expected: no errors.
 
 Run: `bun run src/index.tsx`, press `Tab` to reach the Search tab.
 Expected observations:
+
 - The input is focused on entry; typing `lightning bolt` echoes into it, and pressing Enter shows a results list with the result count in the status bar. Focus moves to the list.
 - Arrowing changes the highlighted row (the list is now focused).
 - Pressing `a` shows "Added Lightning Bolt to collection"; `f` shows "Added foil Lightning Bolt…"; `d` shows "Added Lightning Bolt to deck …".
@@ -2218,9 +2355,11 @@ git commit -m "Implement search view with add-to-collection/deck"
 ### Task 12: Collection view (list, adjust quantity, remove)
 
 **Files:**
+
 - Modify: `src/ui/views/CollectionView.tsx` (replace placeholder)
 
 **Interfaces:**
+
 - Consumes: `ViewProps` (Task 10); `listCollection`/`setCollectionQuantity`/`removeFromCollection` (Task 3); `collectionLine` (Task 9); `useKeyboard`; `CollectionEntry` (Task 1).
 
 **Behavior:** Renders `listCollection` as a `<select>`. `+`/`-` adjust the highlighted entry's quantity by one (via `setCollectionQuantity`, which deletes at zero); `x` removes it. The list re-reads from the DB after each mutation so it always reflects stored state.
@@ -2290,7 +2429,11 @@ export function CollectionView({ db, setStatus }: ViewProps) {
 
   return (
     <box flexGrow={1} padding={1}>
-      <select options={options} focused onChange={(index: number) => setSelected(index)} />
+      <select
+        options={options}
+        focused
+        onChange={(index: number) => setSelected(index)}
+      />
     </box>
   );
 }
@@ -2305,6 +2448,7 @@ Expected: no errors.
 
 Run: `bun run src/index.tsx` (add a couple of cards from Search first, then `Tab` to Collection).
 Expected observations:
+
 - Cards you added appear as `Nx Name (SET)` rows, sorted by name; the list is focused so arrows move the highlight.
 - `+` increases the highlighted quantity (status bar updates); `-` decreases it; hitting `-` at 1 removes the row.
 - `x` removes the highlighted row.
@@ -2324,9 +2468,11 @@ git commit -m "Implement collection view"
 ### Task 13: Decks view (list, create, deck detail with ownership + summary)
 
 **Files:**
+
 - Modify: `src/ui/views/DecksView.tsx` (replace placeholder)
 
 **Interfaces:**
+
 - Consumes: `ViewProps` (Task 10); `listDecks`/`createDeck`/`getDeckCards`/`setDeckCardQuantity` (Task 4); `computeDeckSummary` (Task 8); `deckCardLine`/`summaryLine` (Task 9); `useKeyboard`; `Deck`/`DeckCard` (Task 1).
 
 **Behavior:** Two modes in one view. **List mode** shows `listDecks` in a `<select>`; `n` creates a new deck named `Deck N` (N = current count + 1); `enter` opens the highlighted deck. **Detail mode** shows the deck's cards via `getDeckCards` (each line ends with the ownership indicator) plus a `summaryLine` computed from `computeDeckSummary`; `+`/`-` adjust the highlighted card's quantity; `escape` returns to list mode.
@@ -2412,10 +2558,18 @@ export function DecksView({ db, setStatus }: ViewProps) {
         </box>
       );
     }
-    const options = decks.map((deck) => ({ name: deck.name, description: "", value: String(deck.id) }));
+    const options = decks.map((deck) => ({
+      name: deck.name,
+      description: "",
+      value: String(deck.id),
+    }));
     return (
       <box flexGrow={1} padding={1}>
-        <select options={options} focused onSelect={(i: number) => openDeckAt(i)} />
+        <select
+          options={options}
+          focused
+          onSelect={(i: number) => openDeckAt(i)}
+        />
       </box>
     );
   }
@@ -2433,12 +2587,18 @@ export function DecksView({ db, setStatus }: ViewProps) {
       <text fg="#8899aa">{summaryLine(summary)}</text>
       <box flexGrow={1} marginTop={1}>
         {cards.length === 0 ? (
-          <text fg="#8899aa">Empty deck. Add cards from the Search tab (press d on a result).</text>
+          <text fg="#8899aa">
+            Empty deck. Add cards from the Search tab (press d on a result).
+          </text>
         ) : (
-          <select options={cardOptions} focused onChange={(i: number) => setSelectedCard(i)} />
+          <select
+            options={cardOptions}
+            focused
+            onChange={(i: number) => setSelectedCard(i)}
+          />
         )}
       </box>
-      <text fg="#8899aa">esc: back  +/-: quantity</text>
+      <text fg="#8899aa">esc: back +/-: quantity</text>
     </box>
   );
 }
@@ -2453,6 +2613,7 @@ Expected: no errors.
 
 Run: `bun run src/index.tsx`, `Tab` to Decks.
 Expected observations:
+
 - With no decks, the "No decks yet" hint shows; `n` creates "Deck 1" and it appears in the focused list.
 - From the Search tab, adding a card with `d` puts it into the most recent deck.
 - With the deck list focused, arrows move the highlight and `Enter` opens the highlighted deck; its cards show, each ending in `✓` (if you own enough across any printing) or `⚠ need N`, plus a bold deck title and a summary line with totals, owned/missing, and color counts.
@@ -2477,6 +2638,7 @@ git commit -m "Implement decks view with ownership indicators"
 ## Self-Review
 
 **Spec coverage:**
+
 - Collection by printing + foil → Tasks 1 (schema `UNIQUE(card_id, foil)`), 3 (collection repo), 12 (view). ✓
 - Decks + hybrid ownership indicator by `oracle_id` → Tasks 1, 4 (`getDeckCards` correlated subquery on `oracle_id`), 9 (`ownershipLabel`), 13 (view). ✓
 - Tabbed navigation → Task 10 (`TabBar` + global `Tab`; quit via `exitOnCtrlC`). ✓

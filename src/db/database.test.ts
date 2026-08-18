@@ -21,7 +21,9 @@ test("collection enforces one row per (card_id, foil)", () => {
   );
   db.run("INSERT INTO collection (card_id, foil, quantity) VALUES ('a', 0, 1)");
   expect(() =>
-    db.run("INSERT INTO collection (card_id, foil, quantity) VALUES ('a', 0, 1)"),
+    db.run(
+      "INSERT INTO collection (card_id, foil, quantity) VALUES ('a', 0, 1)",
+    ),
   ).toThrow();
   db.close();
 });

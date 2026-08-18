@@ -12,13 +12,13 @@ polish.
 
 ## Decisions (locked)
 
-| Decision | Choice |
-| --- | --- |
-| MVP scope | Collection **and** decks, both functional in v1 |
+| Decision                       | Choice                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| MVP scope                      | Collection **and** decks, both functional in v1                                      |
 | Deck ↔ collection relationship | **Hybrid** — add any card to a deck freely; show an ownership indicator, never block |
-| Collection granularity | **By printing + foil**, each with a quantity |
-| Navigation model | **Tabbed** (Collection / Decks / Search) |
-| Persistence | **`bun:sqlite`** (Bun's built-in driver; also serves as the Scryfall cache) |
+| Collection granularity         | **By printing + foil**, each with a quantity                                         |
+| Navigation model               | **Tabbed** (Collection / Decks / Search)                                             |
+| Persistence                    | **`bun:sqlite`** (Bun's built-in driver; also serves as the Scryfall cache)          |
 
 ## Stack
 
@@ -59,54 +59,54 @@ enough that leaving it to manual verification is an acceptable trade-off.
 
 ## Data model (SQLite schema)
 
-### `cards` — the Scryfall cache (one row per *printing*)
+### `cards` — the Scryfall cache (one row per _printing_)
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| `id` | TEXT PK | Scryfall card id |
-| `oracle_id` | TEXT | Stable per-card identity across printings (used for ownership) |
-| `name` | TEXT | |
-| `set_code` | TEXT | |
-| `set_name` | TEXT | |
-| `collector_number` | TEXT | |
-| `mana_cost` | TEXT | |
-| `cmc` | REAL | |
-| `type_line` | TEXT | |
-| `oracle_text` | TEXT | |
-| `colors` | TEXT | JSON array |
-| `color_identity` | TEXT | JSON array |
-| `rarity` | TEXT | |
-| `image_uri` | TEXT | normal/small image URL (stored, not necessarily rendered) |
-| `data` | TEXT | raw Scryfall JSON for anything not columned |
-| `cached_at` | INTEGER | epoch ms |
+| Column             | Type    | Notes                                                          |
+| ------------------ | ------- | -------------------------------------------------------------- |
+| `id`               | TEXT PK | Scryfall card id                                               |
+| `oracle_id`        | TEXT    | Stable per-card identity across printings (used for ownership) |
+| `name`             | TEXT    |                                                                |
+| `set_code`         | TEXT    |                                                                |
+| `set_name`         | TEXT    |                                                                |
+| `collector_number` | TEXT    |                                                                |
+| `mana_cost`        | TEXT    |                                                                |
+| `cmc`              | REAL    |                                                                |
+| `type_line`        | TEXT    |                                                                |
+| `oracle_text`      | TEXT    |                                                                |
+| `colors`           | TEXT    | JSON array                                                     |
+| `color_identity`   | TEXT    | JSON array                                                     |
+| `rarity`           | TEXT    |                                                                |
+| `image_uri`        | TEXT    | normal/small image URL (stored, not necessarily rendered)      |
+| `data`             | TEXT    | raw Scryfall JSON for anything not columned                    |
+| `cached_at`        | INTEGER | epoch ms                                                       |
 
 ### `collection`
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| `id` | INTEGER PK | |
-| `card_id` | TEXT | → `cards.id` |
-| `foil` | INTEGER | 0/1 |
-| `quantity` | INTEGER | |
+| Column     | Type       | Notes        |
+| ---------- | ---------- | ------------ |
+| `id`       | INTEGER PK |              |
+| `card_id`  | TEXT       | → `cards.id` |
+| `foil`     | INTEGER    | 0/1          |
+| `quantity` | INTEGER    |              |
 
 `UNIQUE(card_id, foil)` — re-adding the same printing+foil increments quantity via UPSERT.
 
 ### `decks`
 
-| Column | Type |
-| --- | --- |
-| `id` | INTEGER PK |
-| `name` | TEXT |
-| `created_at` | INTEGER |
+| Column       | Type       |
+| ------------ | ---------- |
+| `id`         | INTEGER PK |
+| `name`       | TEXT       |
+| `created_at` | INTEGER    |
 
 ### `deck_cards`
 
-| Column | Type | Notes |
-| --- | --- | --- |
-| `id` | INTEGER PK | |
-| `deck_id` | INTEGER | → `decks.id` |
-| `card_id` | TEXT | → `cards.id` |
-| `quantity` | INTEGER | |
+| Column     | Type       | Notes        |
+| ---------- | ---------- | ------------ |
+| `id`       | INTEGER PK |              |
+| `deck_id`  | INTEGER    | → `decks.id` |
+| `card_id`  | TEXT       | → `cards.id` |
+| `quantity` | INTEGER    |              |
 
 `UNIQUE(deck_id, card_id)`.
 

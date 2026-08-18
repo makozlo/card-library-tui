@@ -74,10 +74,18 @@ export function DecksView({ db, setStatus }: ViewProps) {
         </box>
       );
     }
-    const options = decks.map((deck) => ({ name: deck.name, description: "", value: String(deck.id) }));
+    const options = decks.map((deck) => ({
+      name: deck.name,
+      description: "",
+      value: String(deck.id),
+    }));
     return (
       <box flexGrow={1} padding={1}>
-        <select options={options} focused onSelect={(i: number) => openDeckAt(i)} />
+        <select
+          options={options}
+          focused
+          onSelect={(i: number) => openDeckAt(i)}
+        />
       </box>
     );
   }
@@ -95,12 +103,18 @@ export function DecksView({ db, setStatus }: ViewProps) {
       <text fg="#8899aa">{summaryLine(summary)}</text>
       <box flexGrow={1} marginTop={1}>
         {cards.length === 0 ? (
-          <text fg="#8899aa">Empty deck. Add cards from the Search tab (press d on a result).</text>
+          <text fg="#8899aa">
+            Empty deck. Add cards from the Search tab (press d on a result).
+          </text>
         ) : (
-          <select options={cardOptions} focused onChange={(i: number) => setSelectedCard(i)} />
+          <select
+            options={cardOptions}
+            focused
+            onChange={(i: number) => setSelectedCard(i)}
+          />
         )}
       </box>
-      <text fg="#8899aa">esc: back  +/-: quantity</text>
+      <text fg="#8899aa">esc: back +/-: quantity</text>
     </box>
   );
 }

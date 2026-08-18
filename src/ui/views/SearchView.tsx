@@ -31,7 +31,9 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
         setStatus("No cards found");
       } else {
         setMode("results");
-        setStatus(`${cards.length} results — a add · f foil · d to deck · esc back`);
+        setStatus(
+          `${cards.length} results — a add · f foil · d to deck · esc back`,
+        );
       }
     } catch (err) {
       setStatus(`Search failed: ${(err as Error).message}`);

@@ -72,8 +72,15 @@ export function setCollectionQuantity(
   ).run({ $card_id: cardId, $foil: foil ? 1 : 0, $quantity: quantity });
 }
 
-export function removeFromCollection(db: Database, cardId: string, foil: boolean): void {
-  db.query("DELETE FROM collection WHERE card_id = ? AND foil = ?").run(cardId, foil ? 1 : 0);
+export function removeFromCollection(
+  db: Database,
+  cardId: string,
+  foil: boolean,
+): void {
+  db.query("DELETE FROM collection WHERE card_id = ? AND foil = ?").run(
+    cardId,
+    foil ? 1 : 0,
+  );
 }
 
 export function listCollection(db: Database): CollectionEntry[] {

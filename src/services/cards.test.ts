@@ -26,15 +26,24 @@ function rawBolt(overrides: Partial<ScryfallCard> = {}): ScryfallCard {
 }
 
 function client(body: unknown): ScryfallClient {
-  const fetchFn = mock(async () => new Response(JSON.stringify(body), { status: 200 }));
-  return new ScryfallClient({ fetch: fetchFn as unknown as typeof fetch, sleep: async () => {} });
+  const fetchFn = mock(
+    async () => new Response(JSON.stringify(body), { status: 200 }),
+  );
+  return new ScryfallClient({
+    fetch: fetchFn as unknown as typeof fetch,
+    sleep: async () => {},
+  });
 }
 
 test("searchAndCache persists every returned card into the cache", async () => {
   const db = createDatabase(":memory:");
   const cards = await searchAndCache(
     db,
-    client({ object: "list", data: [rawBolt(), rawBolt({ id: "id-2" })], has_more: false }),
+    client({
+      object: "list",
+      data: [rawBolt(), rawBolt({ id: "id-2" })],
+      has_more: false,
+    }),
     "bolt",
   );
   expect(cards).toHaveLength(2);

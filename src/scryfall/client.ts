@@ -57,7 +57,9 @@ export class ScryfallClient {
     this.minIntervalMs = options.minIntervalMs ?? 100;
     this.maxRetries = options.maxRetries ?? 1;
     this.now = options.now ?? (() => Date.now());
-    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    this.sleep =
+      options.sleep ??
+      ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }
 
   async request<T>(path: string): Promise<T> {
@@ -88,7 +90,11 @@ export class ScryfallClient {
       }
       throw new RateLimitedError();
     }
-    if (!res.ok) throw new ScryfallError(`Scryfall request failed (${res.status})`, res.status);
+    if (!res.ok)
+      throw new ScryfallError(
+        `Scryfall request failed (${res.status})`,
+        res.status,
+      );
 
     return (await res.json()) as T;
   }

@@ -22,7 +22,10 @@ export function toCard(raw: ScryfallCard): Card {
   };
 }
 
-export async function searchCards(client: ScryfallClient, query: string): Promise<Card[]> {
+export async function searchCards(
+  client: ScryfallClient,
+  query: string,
+): Promise<Card[]> {
   try {
     const list = await client.request<ScryfallList<ScryfallCard>>(
       `/cards/search?q=${encodeURIComponent(query)}&unique=cards`,
@@ -34,7 +37,10 @@ export async function searchCards(client: ScryfallClient, query: string): Promis
   }
 }
 
-export async function getPrintings(client: ScryfallClient, name: string): Promise<Card[]> {
+export async function getPrintings(
+  client: ScryfallClient,
+  name: string,
+): Promise<Card[]> {
   try {
     const list = await client.request<ScryfallList<ScryfallCard>>(
       `/cards/search?q=${encodeURIComponent(`!"${name}"`)}&unique=prints&order=released`,
@@ -46,7 +52,10 @@ export async function getPrintings(client: ScryfallClient, name: string): Promis
   }
 }
 
-export async function autocomplete(client: ScryfallClient, q: string): Promise<string[]> {
+export async function autocomplete(
+  client: ScryfallClient,
+  q: string,
+): Promise<string[]> {
   const result = await client.request<{ data: string[] }>(
     `/cards/autocomplete?q=${encodeURIComponent(q)}`,
   );

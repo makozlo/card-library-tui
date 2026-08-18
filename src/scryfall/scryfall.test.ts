@@ -25,7 +25,9 @@ function rawBolt(overrides: Partial<ScryfallCard> = {}): ScryfallCard {
 
 /** Build a client whose fetch returns `body` for any request. */
 function clientReturning(status: number, body: unknown): ScryfallClient {
-  const fetchFn = mock(async () => new Response(JSON.stringify(body), { status }));
+  const fetchFn = mock(
+    async () => new Response(JSON.stringify(body), { status }),
+  );
   return new ScryfallClient({
     fetch: fetchFn as unknown as typeof fetch,
     sleep: async () => {},
@@ -33,7 +35,9 @@ function clientReturning(status: number, body: unknown): ScryfallClient {
 }
 
 test("toCard maps snake_case fields and defaults missing ones", () => {
-  const card = toCard(rawBolt({ mana_cost: undefined, cmc: undefined, colors: undefined }));
+  const card = toCard(
+    rawBolt({ mana_cost: undefined, cmc: undefined, colors: undefined }),
+  );
   expect(card.id).toBe("id-1");
   expect(card.oracleId).toBe("oracle-bolt");
   expect(card.setCode).toBe("2xm");
@@ -84,17 +88,22 @@ test("searchCards returns [] when Scryfall responds 404 (no matches)", async () 
 });
 
 test("getPrintings queries by exact name with unique=prints", async () => {
-  const fetchFn = mock(async () =>
-    new Response(JSON.stringify({ object: "list", data: [rawBolt()], has_more: false }), {
-      status: 200,
-    }),
+  const fetchFn = mock(
+    async () =>
+      new Response(
+        JSON.stringify({ object: "list", data: [rawBolt()], has_more: false }),
+        {
+          status: 200,
+        },
+      ),
   );
   const client = new ScryfallClient({
     fetch: fetchFn as unknown as typeof fetch,
     sleep: async () => {},
   });
   await getPrintings(client, "Lightning Bolt");
-  const calls = (fetchFn as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+  const calls = (fetchFn as unknown as { mock: { calls: unknown[][] } }).mock
+    .calls;
   const url = calls[0]?.[0];
   if (typeof url !== "string") throw new Error("Expected url to be a string");
   expect(url).toContain("/cards/search?q=");
@@ -103,6 +112,9 @@ test("getPrintings queries by exact name with unique=prints", async () => {
 });
 
 test("autocomplete returns the data array", async () => {
-  const client = clientReturning(200, { object: "catalog", data: ["Bolt", "Bolt Bend"] });
+  const client = clientReturning(200, {
+    object: "catalog",
+    data: ["Bolt", "Bolt Bend"],
+  });
   expect(await autocomplete(client, "bolt")).toEqual(["Bolt", "Bolt Bend"]);
 });

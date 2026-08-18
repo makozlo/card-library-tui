@@ -56,7 +56,9 @@ export function createDeck(db: Database, name: string): Deck {
 
 export function listDecks(db: Database): Deck[] {
   const rows = db
-    .query("SELECT id, name, created_at FROM decks ORDER BY created_at DESC, name")
+    .query(
+      "SELECT id, name, created_at FROM decks ORDER BY created_at DESC, name",
+    )
     .all() as DeckRow[];
   return rows.map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at }));
 }
@@ -86,7 +88,10 @@ export function setDeckCardQuantity(
   quantity: number,
 ): void {
   if (quantity <= 0) {
-    db.query("DELETE FROM deck_cards WHERE deck_id = ? AND card_id = ?").run(deckId, cardId);
+    db.query("DELETE FROM deck_cards WHERE deck_id = ? AND card_id = ?").run(
+      deckId,
+      cardId,
+    );
     return;
   }
   db.query(
