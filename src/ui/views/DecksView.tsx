@@ -82,6 +82,7 @@ export function DecksView({ db, setStatus }: ViewProps) {
     return (
       <box flexGrow={1} padding={1}>
         <select
+          flexGrow={1}
           options={options}
           focused
           onSelect={(i: number) => openDeckAt(i)}
@@ -108,6 +109,7 @@ export function DecksView({ db, setStatus }: ViewProps) {
           </text>
         ) : (
           <select
+            flexGrow={1}
             options={cardOptions}
             focused
             onChange={(i: number) => setSelectedCard(i)}

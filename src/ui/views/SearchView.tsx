@@ -90,6 +90,7 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
       />
       <box flexGrow={1} marginTop={1}>
         <select
+          flexGrow={1}
           options={options}
           focused={mode === "results"}
           onChange={(index: number) => setSelected(index)}
