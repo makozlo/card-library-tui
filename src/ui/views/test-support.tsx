@@ -83,6 +83,8 @@ export interface ViewHarness {
   mockInput: Awaited<ReturnType<typeof testRender>>["mockInput"];
   /** Poll the frame until `text` is painted, then let the caller assert on it. */
   waitForText: (text: string) => Promise<void>;
+  /** Poll the frame until `text` is no longer painted. */
+  waitForTextGone: (text: string) => Promise<void>;
   destroy: () => void;
 }
 
@@ -110,6 +112,12 @@ export async function renderView(
       // drains microtasks, while React commits state updates on a macrotask.
       for (let attempt = 0; attempt < MAX_SETTLE_ATTEMPTS; attempt++) {
         if (captureCharFrame().includes(text)) return;
+        await settle(flush);
+      }
+    },
+    waitForTextGone: async (text) => {
+      for (let attempt = 0; attempt < MAX_SETTLE_ATTEMPTS; attempt++) {
+        if (!captureCharFrame().includes(text)) return;
         await settle(flush);
       }
     },
