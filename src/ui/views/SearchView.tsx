@@ -27,7 +27,6 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
   const [selected, setSelected] = useState(0);
   // "search" = typing in the input; "results" = navigating the results list.
   const [mode, setMode] = useState<"search" | "results">("search");
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [preview, setPreview] = useState<StyledText | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -46,7 +45,7 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
       } else {
         setMode("results");
         setStatus(
-          `${cards.length} results — a add · f foil · d to deck · i image · esc back`,
+          `${cards.length} results — a add · f foil · d to deck · esc back`,
         );
       }
     } catch (err) {
@@ -66,12 +65,10 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
     setStatus(`Added ${card.name} to deck "${deck.name}"`);
   }
 
-  // Loads (and caches per card id) the preview image whenever the panel is
-  // open and the selected card changes. Guarded by a request counter so a
-  // slow fetch for a card the user has since navigated away from can't
-  // overwrite a newer one.
+  // Loads (and caches per card id) the preview image whenever the selected
+  // card changes. Guarded by a request counter so a slow fetch for a card
+  // the user has since navigated away from can't overwrite a newer one.
   useEffect(() => {
-    if (!previewOpen) return;
     const card = results[selected];
     if (!card) return;
 
@@ -102,7 +99,7 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
         setPreviewError((err as Error).message);
         setPreviewLoading(false);
       });
-  }, [previewOpen, selected, results]);
+  }, [selected, results]);
 
   useKeyboard((key) => {
     // Only act while navigating results, so letters typed into the search
@@ -117,7 +114,6 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
     if (key.name === "a") addToOwned(card, false);
     else if (key.name === "f") addToOwned(card, true);
     else if (key.name === "d") addToDeck(card);
-    else if (key.name === "i") setPreviewOpen((open) => !open);
   });
 
   const options = results.map((card) => ({
@@ -148,7 +144,7 @@ export function SearchView({ db, client, setStatus }: ViewProps) {
           focused={mode === "results"}
           onChange={(index: number) => setSelected(index)}
         />
-        {previewOpen && (
+        {results.length > 0 && (
           <box
             width={PREVIEW_PIXEL_WIDTH + 2}
             marginLeft={1}
